@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OPIc 연습">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<title>OPIc 연습</title>
+</head>
+<body>
+<header id="topbar">
+  <button id="backBtn" class="icon-btn" hidden aria-label="뒤로">‹</button>
+  <h1 id="title">OPIc 연습</h1>
+  <div id="topActions"></div>
+</header>
+<main id="view"></main>
+<nav id="tabbar">
+  <button data-tab="list" class="on"><span>📚</span>스크립트</button>
+  <button data-tab="drill"><span>🎯</span>모의연습</button>
+  <button data-tab="expr"><span>💬</span>표현</button>
+  <button data-tab="stats"><span>📊</span>기록</button>
+  <button data-tab="settings"><span>⚙️</span>설정</button>
+</nav>
+<div id="toast" role="status"></div>
+<script src="expressions.js"></script>
+<script src="app.js"></script>
+<script src="app2.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "OPIc 연습",
+  "short_name": "OPIc",
+  "description": "내 스크립트로 연습하는 OPIc IH+ 트레이너",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6fa",
+  "theme_color": "#4f46e5",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

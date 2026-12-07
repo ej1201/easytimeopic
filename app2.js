@@ -264,6 +264,33 @@ function viewStats() {
   $$('.item', view).forEach(el => el.onclick = () => go('#/script/' + el.dataset.id + '?mode=speak'));
 }
 
+/* ================= GitHub 비공개 저장소 불러오기 ================= */
+async function ghFetchScripts(repo, token) {
+  const h = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' };
+  let r;
+  try { r = await fetch(`https://api.github.com/repos/${repo}/contents/data`, { headers: h }); }
+  catch (e) { throw new Error('네트워크 오류예요. 인터넷 연결을 확인해 주세요'); }
+  if (r.status === 401) throw new Error('토큰이 올바르지 않거나 만료됐어요');
+  if (r.status === 404) throw new Error('저장소나 data 폴더를 찾을 수 없어요 (저장소 이름·토큰 권한 확인)');
+  if (!r.ok) throw new Error('GitHub 오류 ' + r.status);
+  const files = (await r.json()).filter(f => f.type === 'file' && /\.json$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name));
+  if (!files.length) throw new Error('data 폴더에 .json 파일이 없어요');
+  const out = { groups: [], scripts: [] };
+  for (const f of files) {
+    const fr = await fetch(f.url, { headers: { ...h, Accept: 'application/vnd.github.raw+json' } });
+    if (!fr.ok) throw new Error(`${f.name} 읽기 실패 (${fr.status})`);
+    const d = await fr.json();
+    if (!Array.isArray(d.groups) || !Array.isArray(d.scripts)) throw new Error(`${f.name} 형식이 올바르지 않아요`);
+    out.groups.push(...d.groups); out.scripts.push(...d.scripts);
+  }
+  return out;
+}
+/** 같은 id는 받아온 내용으로 갱신, 없는 것은 추가, 폰에서 만든 것(다른 id)은 유지 */
+function mergeScripts(d) {
+  for (const g of d.groups) { const i = db.groups.findIndex(x => x.id === g.id); i < 0 ? db.groups.push(g) : (db.groups[i] = g); }
+  for (const s of d.scripts) { const i = db.scripts.findIndex(x => x.id === s.id); i < 0 ? db.scripts.push(s) : (db.scripts[i] = s); }
+}
+
 /* ================= 설정 ================= */
 function viewSettings() {
   setTop('설정');
@@ -279,6 +306,13 @@ function viewSettings() {
       <input type="password" id="ak" placeholder="sk-ant-..." value="${esc(db.settings.apiKey || '')}" autocomplete="off">
       <label class="f">모델</label><input type="text" id="am" value="${esc(db.settings.model || 'claude-sonnet-5-5')}">
       <div class="hint">AI 첨삭을 누르면 해당 스크립트/인식된 내용이 Anthropic API로 전송돼요. 키는 이 기기에만 저장되고 백업 파일에는 포함되지 않아요. 키가 없으면 이 기능만 꺼져 있어요.</div></div>` : ''}
+    <div class="card"><b>☁️ GitHub 비공개 저장소에서 불러오기</b>
+      <label class="f">저장소 (소유자/이름)</label>
+      <input type="text" id="gr" value="${esc(db.settings.ghRepo || 'ej1201/easytimeopic-data')}" autocapitalize="off" autocorrect="off">
+      <label class="f">읽기 전용 토큰</label>
+      <input type="password" id="gt" placeholder="github_pat_..." value="${esc(db.settings.ghToken || '')}" autocomplete="off">
+      <div class="btns"><button class="btn pri" id="gsync">⬇ 불러오기</button></div>
+      <div class="hint">저장소의 <code>data/*.json</code>을 가져와요. 같은 스크립트는 GitHub 내용으로 갱신하고, 폰에서 추가한 스크립트와 연습 기록은 그대로 둬요. 토큰은 이 폰에만 저장되고 백업 파일에는 들어가지 않아요.${db.settings.ghSynced ? '<br>마지막 불러오기: ' + esc(new Date(db.settings.ghSynced).toLocaleString('ko-KR')) : ''}</div></div>
     <div class="card"><b>백업 / 복원</b>
       <div class="sub" style="margin:4px 0">스크립트와 기록은 이 기기의 브라우저에만 저장돼요. 정기적으로 백업하세요.</div>
       <div class="btns"><button class="btn" id="exp">⬇ 백업 파일 저장</button><button class="btn" id="imp">⬆ 백업 불러오기</button></div>
@@ -288,10 +322,23 @@ function viewSettings() {
     <div class="card"><b>폰에 설치하기</b><div class="sub" style="margin-top:4px">HTTPS 주소로 접속 → Chrome 메뉴 “홈 화면에 추가”(iOS는 공유 → 홈 화면에 추가). 설치하면 오프라인에서도 열려요.</div></div>`;
   if (AI_ENABLED) $('#ak').onchange = e => { db.settings.apiKey = e.target.value.trim(); save(); toast('API 키를 저장했어요'); };
   if (AI_ENABLED) $('#am').onchange = e => { db.settings.model = e.target.value.trim(); save(); };
+  $('#gsync').onclick = async e => {
+    const repo = $('#gr').value.trim(), token = $('#gt').value.trim();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) return toast('저장소(소유자/이름)와 토큰을 입력해 주세요');
+    db.settings.ghRepo = repo; db.settings.ghToken = token; save();
+    const btn = e.currentTarget; btn.disabled = true; btn.textContent = '불러오는 중…';
+    try {
+      const d = await ghFetchScripts(repo, token);
+      if (!confirm(`스크립트 ${d.scripts.length}개를 불러올까요?
+(같은 스크립트는 GitHub 내용으로 갱신, 폰에서 추가한 것과 연습 기록은 유지)`)) return;
+      mergeScripts(d); db.settings.ghSynced = Date.now(); save(); toast('불러왔어요'); go('#/list');
+    } catch (err) { toast(err.message); }
+    finally { btn.disabled = false; btn.textContent = '⬇ 불러오기'; }
+  };
   $('#vo').onchange = e => { db.settings.voice = e.target.value; save(); };
   $('#exp').onclick = () => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...db, settings: { ...db.settings, apiKey: undefined } }, null, 1)], { type: 'application/json' }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...db, settings: { ...db.settings, apiKey: undefined, ghToken: undefined } }, null, 1)], { type: 'application/json' }));
     a.download = `opic-backup-${today()}.json`; a.click(); toast('백업 파일을 저장했어요');
   };
   $('#imp').onclick = () => $('#file').click();
@@ -301,7 +348,7 @@ function viewSettings() {
       const d = JSON.parse(await f.text());
       if (!Array.isArray(d.groups) || !Array.isArray(d.scripts)) throw 0;
       if (!confirm(`스크립트 ${d.scripts.length}개를 불러와 현재 데이터를 덮어쓸까요?`)) return;
-      const keep = db.settings.apiKey; db = Object.assign({ stats: {} }, d); db.settings = Object.assign({ rate: 0.9, voice: '', favs: [] }, d.settings, { apiKey: keep }); save(); toast('불러왔어요'); go('#/list');
+      const keep = db.settings.apiKey, keepGh = db.settings.ghToken; db = Object.assign({ stats: {} }, d); db.settings = Object.assign({ rate: 0.9, voice: '', favs: [] }, d.settings, { apiKey: keep, ghToken: keepGh }); save(); toast('불러왔어요'); go('#/list');
     } catch (err) { toast('올바른 백업 파일이 아니에요'); }
   };
   $('#rstats').onclick = () => { if (confirm('연습 기록을 모두 지울까요?')) { db.stats = {}; save(); toast('기록을 지웠어요'); } };

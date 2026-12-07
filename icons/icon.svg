@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!--
+    EasyTime OPIc 앱 아이콘. EasyTime Kids와 같은 계열: 보라 바탕(--primary) + 흰 도형 + 코랄 점(--accent).
+    흰 막대는 '말소리 파형', 코랄 점은 해냈을 때의 포인트.
+    색은 style.css 토큰과 manifest.webmanifest 의 theme_color 와 맞춘다.
+    도형은 tools/gen-icons/raster.mjs 가 읽을 수 있는 범위(rect / circle / 직선 path)만 쓴다.
+  -->
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="#6c5ce7" />
+  <path d="M 156 236 L 156 316" stroke="#ffffff" stroke-width="36" fill="none" />
+  <path d="M 206 196 L 206 356" stroke="#ffffff" stroke-width="36" fill="none" />
+  <path d="M 256 156 L 256 396" stroke="#ffffff" stroke-width="36" fill="none" />
+  <path d="M 306 206 L 306 346" stroke="#ffffff" stroke-width="36" fill="none" />
+  <path d="M 356 246 L 356 306" stroke="#ffffff" stroke-width="36" fill="none" />
+  <circle cx="392" cy="120" r="40" fill="#ff7a59" />
+</svg>

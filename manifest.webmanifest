@@ -1,11 +1,19 @@
 {
-  "name": "OPIc 연습",
-  "short_name": "OPIc",
-  "description": "내 스크립트로 연습하는 OPIc IH+ 트레이너",
+  "name": "EasyTime OPIc",
+  "short_name": "EasyOPIc",
+  "description": "내 스크립트로 쉽게 연습하는 OPIc IH+ 트레이너. 듣기·암기·말하기를 한곳에서.",
+  "lang": "ko",
+  "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f6fa",
-  "theme_color": "#4f46e5",
-  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "orientation": "portrait",
+  "theme_color": "#6c5ce7",
+  "background_color": "#fdf6f0",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }

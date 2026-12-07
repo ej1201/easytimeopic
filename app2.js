@@ -63,7 +63,7 @@ function paneSpeak(s, box) {
   const cue = $('#cue');
   if (P.view === 'show') cue.innerHTML = `<div class="script">${renderWords(s.text, (i, t) => esc(t))}</div>`;
   if (P.view === 'hint') cue.innerHTML = `<div class="sub" style="margin-bottom:6px">문장 첫 부분만 보고 이어 말해 보세요</div>` +
-    sents.map(p => `<p style="margin:0 0 10px">${p.map(t => `<span style="background:var(--chip);padding:2px 8px;border-radius:8px;margin-right:6px;display:inline-block;margin-bottom:4px">${esc(t.split(/\s+/).slice(0, 3).join(' '))} …</span>`).join('')}</p>`).join('');
+    sents.map(p => `<p style="margin:0 0 10px">${p.map(t => `<span style="background:var(--app-surface-muted);padding:2px 8px;border-radius:8px;margin-right:6px;display:inline-block;margin-bottom:4px">${esc(t.split(/\s+/).slice(0, 3).join(' '))} …</span>`).join('')}</p>`).join('');
   const qText = prompt.replace(/^\[[^\]]*\]\s*/, '');
   $('#askTts').onclick = () => {
     if (P.exam) { if (P.replays <= 0) return toast('시험에서는 문제를 한 번만 다시 들을 수 있어요'); P.replays--; }
@@ -258,7 +258,7 @@ function viewStats() {
       <div><b>${all}</b><span class="sub">총 연습 횟수</span></div><div><b>${avg}%</b><span class="sub">평균(최근)</span></div></div>
       <div class="bar" style="margin-top:12px"><i style="width:${db.scripts.length ? tried.length / db.scripts.length * 100 : 0}%"></i></div></div>
     <div class="card"><b>최근 7일</b><div class="row" style="align-items:flex-end;height:90px;margin-top:10px;gap:6px">
-      ${days.map(([d, n]) => `<div class="grow" style="text-align:center"><div style="background:var(--pri);height:${n / mx * 60}px;min-height:${n ? 4 : 0}px;border-radius:4px"></div><div class="sub" style="font-size:11px">${n || ''}<br>${d.slice(8)}</div></div>`).join('')}</div></div>
+      ${days.map(([d, n]) => `<div class="grow" style="text-align:center"><div style="background:var(--app-primary);height:${n / mx * 60}px;min-height:${n ? 4 : 0}px;border-radius:4px"></div><div class="sub" style="font-size:11px">${n || ''}<br>${d.slice(8)}</div></div>`).join('')}</div></div>
     <div class="card"><b>더 연습이 필요한 스크립트</b>${weak.length ? weak.map(s => `<div class="item" data-id="${s.id}" style="padding-left:0;padding-right:0"><span class="tag ${s.type}">${TYPES[s.type]}</span><div class="grow">${esc(s.title)}</div><span class="score ${scoreCls(statOf(s.id).last)}">${statOf(s.id).last}%</span></div>`).join('') : '<div class="sub" style="margin-top:6px">아직 기록이 없어요. 말하기 연습을 시작해 보세요!</div>'}
       ${todo ? `<div class="sub" style="margin-top:8px">미연습 ${todo}개</div>` : ''}</div>`;
   $$('.item', view).forEach(el => el.onclick = () => go('#/script/' + el.dataset.id + '?mode=speak'));

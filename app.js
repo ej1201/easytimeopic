@@ -84,8 +84,9 @@ backBtn.onclick = () => history.length > 1 ? history.back() : go('#/list');
 $$('#tabbar button').forEach(b => b.onclick = () => go('#/' + b.dataset.tab));
 window.addEventListener('hashchange', route);
 
-function setTop(title, { back = false, actions = '' } = {}) {
-  titleEl.textContent = title; backBtn.hidden = !back; topActions.innerHTML = actions;
+const LOGO = '<svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="var(--app-primary)"/><path d="M156 236v80M206 196v160M256 156v240M306 206v140M356 246v60" stroke="#fff" stroke-width="36" stroke-linecap="round" fill="none"/><circle cx="392" cy="120" r="40" fill="var(--app-accent)"/></svg>';
+function setTop(title, { back = false, actions = '', logo = false } = {}) {
+  if (logo) titleEl.innerHTML = LOGO + '<span>EasyTime <em>OPIc</em></span>'; else titleEl.textContent = title; backBtn.hidden = !back; topActions.innerHTML = actions;
   document.body.classList.toggle('hide-tabs', back);
 }
 function route() {
@@ -102,7 +103,7 @@ function route() {
 const L = { part: 0, q: '' };
 function statOf(id) { return db.stats[id]; }
 function viewList() {
-  setTop('OPIc 연습', { actions: '<button class="icon-btn txt" id="newBtn">+ 추가</button>' });
+  setTop('', { logo: true, actions: '<button class="icon-btn txt" id="newBtn">+ 추가</button>' });
   $('#newBtn').onclick = () => go('#/edit/new');
   view.innerHTML = `
     <input type="search" id="q" placeholder="스크립트 검색 (제목·내용·주제)" value="${esc(L.q)}">
@@ -121,9 +122,9 @@ function drawGroups() {
     if (q) items = items.filter(s => (g.name + s.title + s.text).toLowerCase().includes(q));
     if (!items.length && (q || false)) continue;
     shown++;
-    if (g.part !== lastPart && !L.part) { html += `<div class="sub" style="margin:14px 4px 6px;font-weight:700">${PARTS[g.part] || '기타'}</div>`; lastPart = g.part; }
+    if (g.part !== lastPart && !L.part) { html += `<div class="part-label">${PARTS[g.part] || '기타'}</div>`; lastPart = g.part; }
     html += `<details class="grp" ${q ? 'open' : ''}><summary><span>${esc(g.name)}</span><span class="sub">${items.length}</span>
-      <button class="icon-btn" style="font-size:16px;padding:2px 8px" data-ren="${g.id}" aria-label="이름 변경">✎</button></summary>
+      <button class="icon-btn" style="font-size:16px;min-width:36px;min-height:36px;padding:2px 8px" data-ren="${g.id}" aria-label="이름 변경">✎</button></summary>
       ${g.note ? `<div class="sub" style="padding:0 14px 8px">${esc(g.note)}</div>` : ''}
       ${items.map(s => { const st = statOf(s.id); return `<div class="item" data-id="${s.id}">
         <span class="tag ${s.type}">${TYPES[s.type] || '기타'}</span>

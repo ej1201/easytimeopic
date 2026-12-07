@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- 안드로이드가 기기 모양으로 잘라내는 용도. 내용은 가운데 지름 80% 안에 들어가게 작게 그렸다. -->
+  <rect x="0" y="0" width="512" height="512" rx="0" fill="#6c5ce7" />
+  <path d="M 186 242 L 186 298" stroke="#ffffff" stroke-width="26" fill="none" />
+  <path d="M 221 214 L 221 326" stroke="#ffffff" stroke-width="26" fill="none" />
+  <path d="M 256 186 L 256 354" stroke="#ffffff" stroke-width="26" fill="none" />
+  <path d="M 291 221 L 291 319" stroke="#ffffff" stroke-width="26" fill="none" />
+  <path d="M 326 249 L 326 291" stroke="#ffffff" stroke-width="26" fill="none" />
+  <circle cx="338" cy="176" r="26" fill="#ff7a59" />
+</svg>
